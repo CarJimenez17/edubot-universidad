@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EduBot, prototipo académico de asistente virtual universitario.">
+  <title>EduBot | Asistente virtual universitario</title>
+  <style>
+    :root {
+      --navy: #17365d;
+      --blue: #246b9e;
+      --blue-dark: #174f78;
+      --blue-light: #eaf3fa;
+      --page: #f3f6fa;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe3ec;
+      --white: #ffffff;
+      --warning-bg: #fff7ed;
+      --warning-border: #fed7aa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(100% - 32px, 1000px);
+      margin: 30px auto;
+    }
+
+    .header {
+      padding: 26px 28px;
+      color: var(--white);
+      background: linear-gradient(120deg, var(--navy), var(--blue));
+      border-radius: 18px 18px 0 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .logo {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.16);
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    h1 { margin: 0; font-size: 29px; }
+    .subtitle {
+      margin: 8px 0 0;
+      color: #e2edf7;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 275px;
+      gap: 18px;
+      padding: 20px;
+      background: var(--white);
+      border-radius: 0 0 18px 18px;
+      box-shadow: 0 12px 32px rgba(23,54,93,.08);
+    }
+
+    .chat-panel {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 570px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .chat-heading {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-heading strong { color: var(--navy); }
+    .status {
+      color: #166534;
+      background: #dcfce7;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 17px;
+      overflow-y: auto;
+      background: #fbfdff;
+      max-height: 475px;
+    }
+
+    .message {
+      max-width: 88%;
+      width: fit-content;
+      margin: 0 0 13px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .message.bot {
+      background: var(--blue-light);
+      border: 1px solid #d7e8f5;
+      border-top-left-radius: 4px;
+    }
+
+    .message.user {
+      margin-left: auto;
+      color: var(--white);
+      background: var(--blue);
+      border-top-right-radius: 4px;
+    }
+
+    .message-meta {
+      margin-top: 6px;
+      font-size: 10px;
+      opacity: .72;
+    }
+
+    .composer {
+      display: flex;
+      gap: 9px;
+      padding: 13px;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+
+    .composer input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .send {
+      border: 0;
+      border-radius: 10px;
+      padding: 0 17px;
+      color: var(--white);
+      background: var(--blue);
+      font-weight: bold;
+    }
+
+    .send:hover { background: var(--blue-dark); }
+
+    input:focus, button:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    .side-panel {
+      align-self: start;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #f8fafc;
+    }
+
+    .side-panel h2 {
+      margin: 0 0 11px;
+      color: var(--navy);
+      font-size: 16px;
+    }
+
+    .side-panel p {
+      margin: 0 0 13px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .examples {
+      display: grid;
+      gap: 8px;
+    }
+
+    .example {
+      padding: 9px 10px;
+      text-align: left;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: var(--white);
+      color: var(--navy);
+      font-size: 12px;
+    }
+
+    .example:hover {
+      border-color: var(--blue);
+      background: var(--blue-light);
+    }
+
+    .notice {
+      margin-top: 15px;
+      padding: 11px;
+      border: 1px solid var(--warning-border);
+      border-radius: 10px;
+      background: var(--warning-bg);
+      color: #7c2d12;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .about {
+      margin-top: 17px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .about h2 { margin-bottom: 7px; }
+    .footer {
+      padding: 15px 8px 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 20px, 600px); margin: 12px auto; }
+      .content { grid-template-columns: 1fr; padding: 12px; }
+      .header { padding: 20px; }
+      .chat-panel { min-height: 510px; }
+      .messages { max-height: 390px; }
+    }
+
+    @media (max-width: 420px) {
+      h1 { font-size: 25px; }
+      .composer { gap: 6px; padding: 9px; }
+      .send { padding: 0 12px; }
+      .message { max-width: 94%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">E</div>
+        <div>
+          <h1>EduBot</h1>
+          <p class="subtitle">Asistente virtual universitario · Prototipo académico basado en Procesamiento de Lenguaje Natural (NLP)</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="chat-panel" aria-label="Chat con EduBot">
+        <div class="chat-heading">
+          <strong>Conversación</strong>
+          <span class="status">● Prototipo activo</span>
+        </div>
+
+        <div id="messages" class="messages" aria-live="polite" aria-relevant="additions">
+          <div class="message bot">
+            ¡Hola! Soy EduBot, un prototipo de orientación universitaria.
+            Puedo ayudarte con información general sobre matrícula, horarios,
+            campus virtual, certificados, notas y atención humana.
+
+            ¿Qué necesitas consultar?
+            <div class="message-meta">EduBot · Orientación general</div>
+          </div>
+        </div>
+
+        <form id="chat-form" class="composer">
+          <input
+            id="user-input"
+            type="text"
+            placeholder="Escribe tu pregunta..."
+            aria-label="Escribe tu pregunta"
+            autocomplete="off"
+            required
+          >
+          <button class="send" type="submit">Enviar</button>
+        </form>
+      </section>
+
+      <aside class="side-panel">
+        <h2>Consultas de ejemplo</h2>
+        <p>Selecciona una pregunta para probar el funcionamiento del asistente.</p>
+        <div class="examples">
+          <button class="example" type="button" data-question="¿Cómo hago la matrícula?">¿Cómo hago la matrícula?</button>
+          <button class="example" type="button" data-question="¿Dónde puedo consultar mi horario?">Consultar mi horario</button>
+          <button class="example" type="button" data-question="No puedo entrar al campus virtual">Problemas con el campus virtual</button>
+          <button class="example" type="button" data-question="¿Cómo solicito un certificado de estudios?">Solicitar un certificado</button>
+          <button class="example" type="button" data-question="¿Dónde consulto mis notas?">Consultar notas</button>
+          <button class="example" type="button" data-question="Quiero hablar con una persona">Hablar con atención humana</button>
+          <button class="example" type="button" data-question="¿Cuál es el clima en Marte?">Pregunta fuera del alcance</button>
+        </div>
+
+        <div class="notice">
+          <strong>Importante:</strong> esta demostración no está conectada a los sistemas de la universidad.
+          No escribas contraseñas, datos personales ni información académica privada.
+        </div>
+
+        <div class="about">
+          <h2>¿Cómo funciona?</h2>
+          <p>
+            EduBot normaliza el mensaje y compara palabras clave con categorías
+            definidas previamente. Después muestra una respuesta almacenada.
+            Esta versión utiliza reglas; no es un modelo generativo ni aprende
+            automáticamente.
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      EduBot · Proyecto académico · Las respuestas son demostrativas y deben validarse con fuentes institucionales oficiales.
+    </footer>
+  </main>
+
+  <script>
+    // Base de conocimiento de demostración.
+    // Cada categoría contiene palabras clave y una respuesta predefinida.
+    const knowledgeBase = [
+      {
+        intent: "Matrícula",
+        keywords: ["matricula", "matricular", "inscripcion", "inscribir"],
+        response: "Puedo orientarte sobre el proceso general de matrícula. Consulta el calendario y las instrucciones vigentes en los canales oficiales de la universidad. Este prototipo no realiza matrículas ni consulta tu estado académico."
+      },
+      {
+        intent: "Horarios",
+        keywords: ["horario", "horarios", "clases", "salon", "aula"],
+        response: "Para consultar tu horario personal, ingresa al sistema académico oficial de la universidad. EduBot no tiene acceso a horarios individuales. Si no puedes visualizarlo, contacta al canal institucional de atención."
+      },
+      {
+        intent: "Campus virtual",
+        keywords: ["campus", "aula virtual", "plataforma", "ingresar", "acceder", "contrasena", "clave"],
+        response: "Si tienes problemas para ingresar al campus virtual, verifica que estés usando el enlace institucional y revisa las indicaciones de acceso. No compartas tu contraseña. Si el problema continúa, solicita ayuda al soporte institucional."
+      },
+      {
+        intent: "Certificados",
+        keywords: ["certificado", "certificados", "constancia", "constancias"],
+        response: "Para solicitar un certificado, consulta el procedimiento y los requisitos vigentes en los canales oficiales de la universidad. EduBot no genera certificados ni confirma solicitudes."
+      },
+      {
+        intent: "Notas",
+        keywords: ["nota", "notas", "calificacion", "calificaciones", "promedio", "examen"],
+        response: "EduBot no puede consultar notas ni calificaciones individuales. Para revisar tus resultados, utiliza el sistema académico oficial o comunícate con la dependencia correspondiente. No compartas aquí tus datos personales."
+      },
+      {
+        intent: "Atención humana",
+        keywords: ["persona", "asesor", "asesora", "humano", "atencion", "contactar", "contacto"],
+        response: "Si necesitas atención personalizada, comunícate con los canales oficiales de la universidad o con la dependencia responsable de tu solicitud. Este prototipo no dispone de un canal de contacto conectado."
+      }
+    ];
+
+    // Uniforma el texto: minúsculas, sin tildes ni signos repetidos.
+    function normalizeText(text) {
+      return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[¿?¡!.,;:()[\]{}]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    // Busca la categoría con mayor cantidad de palabras clave coincidentes.
+    function identifyIntent(question) {
+      const normalizedQuestion = normalizeText(question);
+      let selected = null;
+      let highestScore = 0;
+
+      for (const category of knowledgeBase) {
+        let score = 0;
+
+        for (const keyword of category.keywords) {
+          const normalizedKeyword = normalizeText(keyword);
+          if (normalizedQuestion.includes(normalizedKeyword)) {
+            score += normalizedKeyword.includes(" ") ? 2 : 1;
+          }
+        }
+
+        if (score > highestScore) {
+          highestScore = score;
+          selected = category;
+        }
+      }
+
+      return selected;
+    }
+
+    function getBotAnswer(question) {
+      const category = identifyIntent(question);
+
+      if (category) {
+        return {
+          answer: category.response,
+          detail: "Intención identificada: " + category.intent
+        };
+      }
+
+      return {
+        answer: "No logro identificar con claridad el tema de tu pregunta. Puedo orientar sobre matrícula, horarios, campus virtual, certificados, notas (solo información general) y atención humana. Si tu consulta requiere revisar tu caso, comunícate con un canal institucional.",
+        detail: "Respuesta alternativa · Sin intención reconocida"
+      };
+    }
+
+    const messagesContainer = document.getElementById("messages");
+    const input = document.getElementById("user-input");
+    const form = document.getElementById("chat-form");
+
+    // Agrega un mensaje de forma segura usando textContent.
+    function addMessage(text, sender, detail) {
+      const message = document.createElement("div");
+      message.className = "message " + sender;
+      message.appendChild(document.createTextNode(text));
+
+      if (detail) {
+        const meta = document.createElement("div");
+        meta.className = "message-meta";
+        meta.textContent = detail;
+        message.appendChild(meta);
+      }
+
+      messagesContainer.appendChild(message);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function sendQuestion(question) {
+      const cleanQuestion = question.trim();
+      if (!cleanQuestion) return;
+
+      addMessage(cleanQuestion, "user", "Tú");
+
+      const result = getBotAnswer(cleanQuestion);
+      addMessage(result.answer, "bot", "EduBot · " + result.detail);
+
+      input.value = "";
+      input.focus();
+    }
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+      sendQuestion(input.value);
+    });
+
+    document.querySelectorAll("[data-question]").forEach(function(button) {
+      button.addEventListener("click", function() {
+        sendQuestion(button.dataset.question);
+      });
+    });
+  </script>
+</body>
+</html>
+
